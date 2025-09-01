@@ -3,7 +3,7 @@ import express from "express";
 import dotenv from "dotenv";
 
 import dados from "./src/data/dados.js";
-const {bruxos} = dados;
+const {bruxos, varinhas, pocoes, animais} = dados;
 // Criar aplicação com Express e configurar para aceitar JSON
 const app = express();
 app.use(express.json());
@@ -48,7 +48,7 @@ app.get("/", (req, res) => {
 app.post("/bruxos", (req, res) => {
     const { nome, casa, ano, varinha, mascote, patrono, especialidade, vivo } = req.body;
 
-    if (nome || casa || ano || !vivo){
+    if (!nome || !casa || !ano || !vivo){
         return res.status(400).json({
             sucess: false,
             message: "nome, casa, ano e estar vivo são obrigatórios para um bruxo!"
@@ -57,7 +57,7 @@ app.post("/bruxos", (req, res) => {
 
     const novoBruxo = {
         id: bruxos.length + 1,
-        nome,
+        nome: nome,
         casa: casa,
         ano: parseInt(ano),
         varinha: varinha || "Ainda não definida",
@@ -74,6 +74,89 @@ app.post("/bruxos", (req, res) => {
         data: novoBruxo
      })
 });
+//Rotas de varinhas
+app.get('/varinhas', (req, res) => {
+  const { material, nucleo } = req.query;
+  let resultado = varinhas;
+
+  if (material) {
+    resultado = resultado.filter(b => b.material.toLowerCase().includes(material.toLowerCase()));
+  }
+
+  if (nucleo) {
+    resultado = resultado.filter(b => b.nucleo.toLowerCase().includes(nucleo.toLowerCase()));
+  }
+
+  res.status(200).json({
+    total: resultado.length,
+    data: resultado
+  });
+});
+//Rotas poções
+app.get('/pocoes', (req, res) => {
+  const { nome, efeito } = req.query;
+  let resultado = pocoes;
+
+  if (nome) {
+    resultado = resultado.filter(b => b.nome.toLowerCase().includes(nome.toLowerCase()));
+  }
+
+  if (efeito) {
+    resultado = resultado.filter(b => b.efeito.toLowerCase().includes(efeito.toLowerCase()));
+  }
+
+  res.status(200).json({
+    total: resultado.length,
+    data: resultado
+  });
+});
+
+//Rotas animais
+app.get('/animais', (req, res) => {
+  const { nome, tipo } = req.query;
+  let resultado = animais;
+
+  if (nome) {
+    resultado = resultado.filter(b => b.nome.toLowerCase().includes(nome.toLowerCase()));
+  }
+
+  if (tipo) {
+    resultado = resultado.filter(b => b.tipo.toLowerCase().includes(tipo.toLowerCase()));
+  }
+
+  res.status(200).json({
+    total: resultado.length,
+    data: resultado
+  });
+});
+
+//post varinhas
+app.post("/varinhas", (req, res) => {
+  const { material, nucleo, comprimento } = req.body;
+
+  if (!material || !nucleo || !comprimento){
+      return res.status(400).json({
+          sucess: false,
+          message: "material, nucleo e comprimento são obrigatórios para a criação da varinha!"
+      });
+  }
+
+  const novaVarinha = {
+      id: varinhas.length + 1,
+      material: material,
+      nucleo: nucleo,
+      comprimento: comprimento,
+      
+  }
+   varinhas.push(novaVarinha);
+
+   res.status(201).json({
+      sucess: true,
+      message: "Nova varinha adicionada a Hogwarts!",
+      data: novaVarinha
+   })
+});
+
 
 // Aqui vão todas suas Rotas
 
